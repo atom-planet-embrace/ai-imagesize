@@ -1,4 +1,5 @@
-use std::io::{self, BufRead, Seek, SeekFrom};
+use alloc::vec::Vec;
+use no_std_io::io::{self, BufRead, Seek, SeekFrom};
 
 use crate::{util::read_line_capped, ImageResult, ImageSize};
 

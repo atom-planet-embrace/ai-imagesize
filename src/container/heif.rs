@@ -1,8 +1,7 @@
 use crate::util::*;
 use crate::{ImageError, ImageResult, ImageSize};
 
-use std::convert::TryInto;
-use std::io::{BufRead, Seek, SeekFrom};
+use no_std_io::io::{BufRead, Seek, SeekFrom};
 
 // REFS: https://github.com/strukturag/libheif/blob/f0c1a863cabbccb2d280515b7ecc73e6717702dc/libheif/heif.h#L600
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -73,14 +72,14 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
     //  If no ispe found, then we have no actual dimension data to use
     if !found_ispe {
         return Err(
-            std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "Not enough data").into(),
+            no_std_io::io::Error::new(no_std_io::io::ErrorKind::UnexpectedEof, "Not enough data").into(),
         );
     }
 
     //  Rotation can only be 0-3. 1 and 3 are 90 and 270 degrees respectively (anti-clockwise)
     //  If we have 90 or 270 rotation, flip width and height
     if rotation == 1 || rotation == 3 {
-        std::mem::swap(&mut max_width, &mut max_height);
+        core::mem::swap(&mut max_width, &mut max_height);
     }
 
     Ok(ImageSize {
@@ -187,9 +186,9 @@ fn skip_to_tag<R: BufRead + Seek>(reader: &mut R, tag: &[u8]) -> ImageResult<u32
         if size >= 8 {
             reader.seek(SeekFrom::Current(size as i64 - 8))?;
         } else {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                format!("Invalid heif box size: {size}"),
+            return Err(no_std_io::io::Error::new(
+                no_std_io::io::ErrorKind::InvalidData,
+                "Invalid heif box size",
             )
             .into());
         }

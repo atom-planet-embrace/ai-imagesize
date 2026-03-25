@@ -1,7 +1,7 @@
 use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion};
 
 fn size_benchmarks(c: &mut Criterion) {
-    let mut group = c.benchmark_group("imagesize");
+    let mut group = c.benchmark_group("ai-imagesize");
 
     let mut paths = Vec::new();
     for file in walkdir::WalkDir::new("tests/images")
@@ -19,7 +19,7 @@ fn size_benchmarks(c: &mut Criterion) {
         |b, paths| {
             b.iter(|| {
                 for path in paths {
-                    let _ = imagesize::size(black_box(path));
+                    let _ = ai_imagesize::size(black_box(path));
                 }
             })
         },

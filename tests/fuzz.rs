@@ -1,5 +1,6 @@
+#![cfg(feature = "std")]
 #[cfg(test)]
-use imagesize::blob_size;
+use ai_imagesize::blob_size;
 use std::{
     fs::{metadata, read_dir, File},
     io::{Error, Read},

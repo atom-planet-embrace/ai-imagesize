@@ -1,4 +1,4 @@
-use std::io::{self, BufRead, Seek, SeekFrom};
+use no_std_io::io::{self, BufRead, Seek, SeekFrom};
 
 use crate::{
     util::{read_i32, read_null_terminated_string, read_u32, Endian},

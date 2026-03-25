@@ -1,7 +1,7 @@
 use crate::util::*;
 use crate::{ImageResult, ImageSize};
 
-use std::io::{BufRead, Cursor, Read, Seek, SeekFrom};
+use no_std_io::io::{BufRead, Cursor, Read, Seek, SeekFrom};
 
 #[derive(Debug, PartialEq)]
 enum Type {
@@ -23,7 +23,7 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
     } else {
         //  Shouldn't get here by normal means, but handle invalid header anyway
         return Err(
-            std::io::Error::new(std::io::ErrorKind::InvalidData, "Invalid TIFF header").into(),
+            no_std_io::io::Error::new(no_std_io::io::ErrorKind::InvalidData, "Invalid TIFF header").into(),
         );
     };
     let type_marker = read_u16(reader, &endianness)?;
@@ -33,7 +33,7 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
         Type::BigTiff
     } else {
         return Err(
-            std::io::Error::new(std::io::ErrorKind::InvalidData, "Invalid TIFF header").into(),
+            no_std_io::io::Error::new(no_std_io::io::ErrorKind::InvalidData, "Invalid TIFF header").into(),
         );
     };
 
@@ -41,16 +41,16 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
         // http://bigtiff.org/ describes the BigTIFF header additions as constants 8 and 0.
         let offset_bytesize = read_u16(reader, &endianness)?;
         if offset_bytesize != 8 {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
+            return Err(no_std_io::io::Error::new(
+                no_std_io::io::ErrorKind::InvalidData,
                 "Unrecognised BigTiff offset size",
             )
             .into());
         }
         let extra_field = read_u16(reader, &endianness)?;
         if extra_field != 0 {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
+            return Err(no_std_io::io::Error::new(
+                no_std_io::io::ErrorKind::InvalidData,
                 "Invalid BigTiff header",
             )
             .into());
@@ -67,7 +67,7 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
     //  IFD offset cannot be 0
     if ifd_offset == 0 {
         return Err(
-            std::io::Error::new(std::io::ErrorKind::InvalidData, "Invalid IFD offset").into(),
+            no_std_io::io::Error::new(no_std_io::io::ErrorKind::InvalidData, "Invalid IFD offset").into(),
         );
     }
 
@@ -107,8 +107,8 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
             // BigTiff only: LONG8 | SLONG8 | IFD8
             16..=18 => {
                 if tiff_type == Type::Tiff {
-                    return Err(std::io::Error::new(
-                        std::io::ErrorKind::InvalidData,
+                    return Err(no_std_io::io::Error::new(
+                        no_std_io::io::ErrorKind::InvalidData,
                         "Invalid IFD type for standard TIFF",
                     )
                     .into());
@@ -117,8 +117,8 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
             }
             // Anything else is invalid
             _ => {
-                return Err(std::io::Error::new(
-                    std::io::ErrorKind::InvalidData,
+                return Err(no_std_io::io::Error::new(
+                    no_std_io::io::ErrorKind::InvalidData,
                     "Invalid IFD type",
                 )
                 .into())
@@ -130,8 +130,8 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
         let mut handle = reader.take(ifd_value_length);
         let bytes_loaded = handle.read(&mut value_buffer)?;
         if bytes_loaded != ifd_value_length as usize {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
+            return Err(no_std_io::io::Error::new(
+                no_std_io::io::ErrorKind::InvalidData,
                 "Invalid IFD value length",
             )
             .into());
@@ -161,7 +161,7 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
     }
 
     //  If no width/height pair was found return invalid data
-    Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "No dimensions in IFD tags").into())
+    Err(no_std_io::io::Error::new(no_std_io::io::ErrorKind::InvalidData, "No dimensions in IFD tags").into())
 }
 
 pub fn matches(header: &[u8]) -> bool {

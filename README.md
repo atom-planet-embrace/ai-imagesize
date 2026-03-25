@@ -1,6 +1,8 @@
 [![crates.io version]][crates.io link] [![docs-badge][]][docs]
 
-# imagesize
+This is a fork of the [imagesize](https://crates.io/crates/imagesize) crate.
+
+# ai-imagesize
 Quickly probe the size of various image formats without reading the entire file.
 
 The goal of this crate is to be able to read the dimensions of a supported image without loading unnecessary data, and without pulling in more dependencies. Most reads only require 16 bytes or less, and more complex formats take advantage of skipping junk data.
@@ -16,7 +18,7 @@ The goal of this crate is to be able to read the dimensions of a supported image
 Add the following to your Cargo.toml:
 ```toml
 [dependencies]
-imagesize = "0.14"
+ai-imagesize = "0.14"
 ```
 
 ## Supported Image Formats
@@ -53,13 +55,13 @@ imagesize = "0.14"
 
 If you have a format you think should be added, feel free to create an issue.
 
-*ICO files can contain multiple images, `imagesize` will give the dimensions of the largest one.
+*ICO files can contain multiple images, `ai-imagesize` will give the dimensions of the largest one.
 
 ## Examples
 
 ### From a file
 ```rust
-match imagesize::size("example.webp") {
+match ai_imagesize::size("example.webp") {
     Ok(size) => println!("Image dimensions: {}x{}", size.width, size.height),
     Err(why) => println!("Error getting dimensions: {:?}", why)
 }
@@ -68,7 +70,7 @@ match imagesize::size("example.webp") {
 ### From a vector
 ```rust
 let data = vec![0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x64, 0x00, 0x64, 0x00];
-match imagesize::blob_size(&data) {
+match ai_imagesize::blob_size(&data) {
     Ok(size) => println!("Image dimensions: {}x{}", size.width, size.height),
     Err(why) => println!("Error getting dimensions: {:?}", why),
 }
@@ -78,7 +80,7 @@ match imagesize::blob_size(&data) {
 For texture container formats, you can detect both the container type and compression algorithm:
 
 ```rust
-use imagesize::{image_type, ImageType, CompressionFamily};
+use ai_imagesize::{image_type, ImageType, CompressionFamily};
 
 let data = std::fs::read("texture.dds").unwrap();
 match image_type(&data) {
@@ -97,7 +99,7 @@ match image_type(&data) {
 Use helper methods to query compression information across different container formats:
 
 ```rust
-use imagesize::{image_type, CompressionFamily};
+use ai_imagesize::{image_type, CompressionFamily};
 
 let data = std::fs::read("texture.pvr").unwrap();
 if let Ok(img_type) = image_type(&data) {
@@ -124,7 +126,7 @@ if let Ok(img_type) = image_type(&data) {
 }
 ```
 
-[crates.io link]: https://crates.io/crates/imagesize
-[crates.io version]: https://img.shields.io/crates/v/imagesize.svg?style=flat-square
-[docs]: https://docs.rs/imagesize
+[crates.io link]: https://crates.io/crates/ai-imagesize
+[crates.io version]: https://img.shields.io/crates/v/ai-imagesize.svg?style=flat-square
+[docs]: https://docs.rs/ai-imagesize
 [docs-badge]: https://img.shields.io/badge/docs-online-5023dd.svg?style=flat-square

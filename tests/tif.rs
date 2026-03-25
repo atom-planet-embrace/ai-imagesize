@@ -1,5 +1,6 @@
+#![cfg(feature = "std")]
 #[cfg(test)]
-use imagesize::{size, ImageSize};
+use ai_imagesize::{size, ImageSize};
 
 #[test]
 #[cfg(feature = "tiff")]

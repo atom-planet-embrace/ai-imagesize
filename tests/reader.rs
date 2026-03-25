@@ -1,6 +1,8 @@
 #[cfg(test)]
-use imagesize::{reader_size, ImageSize};
-use std::io::Cursor;
+#[allow(unused_imports)]
+use ai_imagesize::{reader_size, ImageSize};
+#[allow(unused_imports)]
+use no_std_io::io::Cursor;
 
 #[test]
 #[cfg(feature = "png")]

@@ -1,5 +1,6 @@
 #[cfg(test)]
-use imagesize::{blob_size, ImageSize};
+#[allow(unused_imports)]
+use ai_imagesize::{blob_size, ImageSize};
 
 #[test]
 #[cfg(feature = "png")]

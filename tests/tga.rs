@@ -1,5 +1,6 @@
+#![cfg(feature = "std")]
 #[cfg(test)]
-use imagesize::{size, ImageSize};
+use ai_imagesize::{size, ImageSize};
 
 #[test]
 #[cfg(feature = "tga")]
@@ -67,6 +68,6 @@ fn tga_verify() {
     }
 
     for path in paths {
-        assert!(imagesize::size(&path).is_ok());
+        assert!(ai_imagesize::size(&path).is_ok());
     }
 }

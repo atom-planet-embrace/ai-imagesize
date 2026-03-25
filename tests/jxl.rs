@@ -1,5 +1,6 @@
+#![cfg(feature = "std")]
 #[cfg(test)]
-use imagesize::{size, ImageSize};
+use ai_imagesize::{size, ImageSize};
 
 // Small image (<= 5 bits and multiple of 8)
 

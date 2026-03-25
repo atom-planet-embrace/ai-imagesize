@@ -1,8 +1,9 @@
 use crate::util::*;
 use crate::{ImageError, ImageResult, ImageSize};
 
-use std::io::{BufRead, Read, Seek, SeekFrom};
+use no_std_io::io::{BufRead, Read, Seek, SeekFrom};
 
+#[allow(clippy::seek_from_current)] // no_std_io::Seek doesn't have stream_position()
 pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
     let mut file_header = [0; 16]; // The size is variable, but doesn't exceed 16 bytes
     let mut header_size = 0;
@@ -19,7 +20,7 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
 
         loop {
             let (box_type, box_size) = read_tag(reader)?;
-            let box_start = reader.stream_position()? - 8;
+            let box_start = reader.seek(SeekFrom::Current(0))? - 8;
 
             // If box_size is 1, the real size is stored in the first 8 bytes of content.
             // If box_size is 0, the box ends at EOF.
@@ -36,12 +37,12 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
             let box_end = box_start
                 .checked_add(box_size)
                 .ok_or(ImageError::CorruptedImage)?;
-            let box_header_size = reader.stream_position()? - box_start;
+            let box_header_size = reader.seek(SeekFrom::Current(0))? - box_start;
 
             if box_size != 0 && box_size < box_header_size {
-                return Err(std::io::Error::new(
-                    std::io::ErrorKind::InvalidData,
-                    format!("Invalid size for {box_type} box: {box_size}"),
+                return Err(no_std_io::io::Error::new(
+                    no_std_io::io::ErrorKind::InvalidData,
+                    "Invalid box size",
                 )
                 .into());
             }
@@ -86,7 +87,7 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
 
     if &file_header[0..2] != b"\xFF\x0A" {
         return Err(
-            std::io::Error::new(std::io::ErrorKind::InvalidData, "Invalid JXL signature").into(),
+            no_std_io::io::Error::new(no_std_io::io::ErrorKind::InvalidData, "Invalid JXL signature").into(),
         );
     }
 

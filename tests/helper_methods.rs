@@ -1,5 +1,6 @@
 #[cfg(test)]
-use imagesize::{
+#[allow(unused_imports)]
+use ai_imagesize::{
     image_type, CompressionFamily, DdsCompression, ImageType, PkmCompression, PvrtcCompression,
 };
 
@@ -165,7 +166,7 @@ fn test_cross_container_compression_family() {
 
 // Integration test using real data
 #[test]
-#[cfg(feature = "dds")]
+#[cfg(all(feature = "dds", feature = "std"))]
 fn test_helper_methods_with_real_data() {
     // Test with a real DDS file if it exists
     let test_files = [
@@ -195,7 +196,7 @@ fn test_helper_methods_with_real_data() {
 }
 
 #[test]
-#[cfg(feature = "pvrtc")]
+#[cfg(all(feature = "pvrtc", feature = "std"))]
 fn test_helper_methods_with_real_pvrtc_data() {
     // Test with real PowerVR files
     let test_cases = [

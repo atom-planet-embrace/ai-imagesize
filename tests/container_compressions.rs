@@ -1,5 +1,6 @@
+#![cfg(feature = "std")]
 #[cfg(test)]
-use imagesize::{
+use ai_imagesize::{
     image_type, size, AtcCompression, DdsCompression, ImageType, PkmCompression, PvrtcCompression,
 };
 

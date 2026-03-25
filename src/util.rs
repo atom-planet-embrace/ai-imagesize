@@ -1,5 +1,7 @@
+use alloc::string::String;
+use alloc::vec::Vec;
 use crate::{ImageError, ImageResult};
-use std::io::{self, BufRead, Seek};
+use no_std_io::io::{self, BufRead, Seek};
 
 /// Used for TIFF decoding
 pub enum Endian {
@@ -102,7 +104,7 @@ pub fn read_until_capped<R: BufRead>(
     if amount_read >= max_size {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            format!("Delimiter not found within {max_size} bytes"),
+            "Delimiter not found within max bytes",
         ));
     }
 
@@ -140,16 +142,16 @@ pub fn read_until_whitespace<R: BufRead>(reader: &mut R, max_size: usize) -> io:
     if amount_read >= max_size {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            format!("Delimiter not found within {max_size} bytes"),
+            "Delimiter not found within max bytes",
         ));
     }
 
-    String::from_utf8(bytes).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+    String::from_utf8(bytes).map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "Invalid UTF-8"))
 }
 
 pub fn read_line_capped<R: BufRead>(reader: &mut R, max_size: usize) -> io::Result<String> {
     let bytes = read_until_capped(reader, b'\n', max_size)?;
-    String::from_utf8(bytes).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+    String::from_utf8(bytes).map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "Invalid UTF-8"))
 }
 
 pub fn read_null_terminated_string<R: BufRead>(
@@ -157,5 +159,5 @@ pub fn read_null_terminated_string<R: BufRead>(
     max_size: usize,
 ) -> io::Result<String> {
     let bytes = read_until_capped(reader, 0, max_size)?;
-    String::from_utf8(bytes).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+    String::from_utf8(bytes).map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "Invalid UTF-8"))
 }

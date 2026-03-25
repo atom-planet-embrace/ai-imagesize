@@ -1,11 +1,11 @@
 [package]
-name = "imagesize"
+name = "ai-imagesize"
 version = "0.14.0"
 authors = ["Maid Dog <maiddogsrl@gmail.com>"]
 edition = "2021"
 description = "Quick probing of image dimensions without loading the entire file."
-documentation = "https://docs.rs/imagesize"
-repository = "https://github.com/Roughsketch/imagesize"
+documentation = "https://docs.rs/ai-imagesize"
+repository = "https://github.com/atom-planet-embrace/ai-imagesize"
 readme = "README.md"
 keywords = ["dimensions", "image", "metadata", "size"]
 categories = ["multimedia", "multimedia::images"]
@@ -13,6 +13,7 @@ license = "MIT"
 exclude = ["tests/*"]
 
 [dependencies]
+no_std_io = { version = "0.6", default-features = false }
 
 [dev-dependencies]
 criterion = { version = "0.5", features = ["html_reports"] }
@@ -21,6 +22,7 @@ walkdir = "2.3"
 [[bench]]
 name = "parse_benchmark"
 harness = false
+required-features = ["std"]
 
 [features]
 default = [
@@ -79,3 +81,4 @@ tiff = []
 vtf = []
 webp = []
 heif = []
+std = ["no_std_io/std"]

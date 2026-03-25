@@ -1,5 +1,6 @@
+#![cfg(feature = "std")]
 #[cfg(test)]
-use imagesize::{blob_size, image_type, size, ImageType};
+use ai_imagesize::{blob_size, image_type, size, ImageType};
 use std::fs;
 
 #[test]

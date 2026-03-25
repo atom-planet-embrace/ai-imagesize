@@ -1,9 +1,16 @@
+#![no_std]
 #![allow(dead_code)]
 
-use std::error::Error;
-use std::fmt;
+extern crate alloc;
+
+use core::fmt;
+use no_std_io::io::{BufRead, Cursor, Seek};
+
+#[cfg(feature = "std")]
+extern crate std;
+#[cfg(feature = "std")]
 use std::fs::File;
-use std::io::{BufRead, BufReader, Cursor, Seek};
+#[cfg(feature = "std")]
 use std::path::Path;
 
 mod container;
@@ -34,6 +41,7 @@ pub enum CompressionFamily {
     Uncompressed,
 }
 
+#[allow(unused_imports)]
 use {
     container::heif::{self},
     formats::*,
@@ -47,10 +55,10 @@ pub enum ImageError {
     /// Used when the image has an invalid format.
     CorruptedImage,
     /// Used when an IoError occurs when trying to read the given data.
-    IoError(std::io::Error),
+    IoError(no_std_io::io::Error),
 }
 
-impl Error for ImageError {}
+impl core::error::Error for ImageError {}
 
 impl fmt::Display for ImageError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
@@ -63,8 +71,8 @@ impl fmt::Display for ImageError {
     }
 }
 
-impl From<std::io::Error> for ImageError {
-    fn from(err: std::io::Error) -> ImageError {
+impl From<no_std_io::io::Error> for ImageError {
+    fn from(err: no_std_io::io::Error) -> ImageError {
         ImageError::IoError(err)
     }
 }
@@ -97,7 +105,7 @@ pub type ImageResult<T> = Result<T, ImageError>;
 /// ## Basic Format Detection
 ///
 /// ```rust
-/// use imagesize::{image_type, ImageType, PkmCompression};
+/// use ai_imagesize::{image_type, ImageType, PkmCompression};
 ///
 /// // Create a PKM header for ETC2 format
 /// let mut header = vec![b'P', b'K', b'M', b' ', b'2', b'0'];
@@ -115,7 +123,7 @@ pub type ImageResult<T> = Result<T, ImageError>;
 /// ## Using Helper Methods for Cross-Container Queries
 ///
 /// ```rust
-/// use imagesize::{ImageType, CompressionFamily, DdsCompression, PvrtcCompression};
+/// use ai_imagesize::{ImageType, CompressionFamily, DdsCompression, PvrtcCompression};
 ///
 /// // Query compression families across different containers
 /// let dds_bc1 = ImageType::Dds(DdsCompression::Bc1);
@@ -235,7 +243,7 @@ impl ImageType {
     /// # Examples
     ///
     /// ```rust
-    /// use imagesize::{ImageType, CompressionFamily, DdsCompression, PvrtcCompression};
+    /// use ai_imagesize::{ImageType, CompressionFamily, DdsCompression, PvrtcCompression};
     ///
     /// let dds_type = ImageType::Dds(DdsCompression::Bc1);
     /// assert_eq!(dds_type.compression_family(), Some(CompressionFamily::BlockCompression));
@@ -322,7 +330,7 @@ impl ImageType {
     /// # Examples
     ///
     /// ```rust
-    /// use imagesize::{ImageType, DdsCompression};
+    /// use ai_imagesize::{ImageType, DdsCompression};
     ///
     /// let bc1_type = ImageType::Dds(DdsCompression::Bc1);
     /// assert!(bc1_type.is_block_compressed());
@@ -345,7 +353,7 @@ impl ImageType {
     /// # Examples
     ///
     /// ```rust
-    /// use imagesize::{ImageType, DdsCompression, PvrtcCompression};
+    /// use ai_imagesize::{ImageType, DdsCompression, PvrtcCompression};
     ///
     /// let dds_type = ImageType::Dds(DdsCompression::Bc1);
     /// assert_eq!(dds_type.container_format(), Some("DDS"));
@@ -394,7 +402,7 @@ impl ImageType {
     /// # Examples
     ///
     /// ```rust
-    /// use imagesize::{ImageType, PvrtcCompression, DdsCompression};
+    /// use ai_imagesize::{ImageType, PvrtcCompression, DdsCompression};
     ///
     /// let pvr_type = ImageType::Pvrtc(PvrtcCompression::Etc2Rgb);
     /// assert!(pvr_type.is_multi_compression_container());
@@ -479,6 +487,10 @@ impl ImageType {
 
             #[cfg(feature = "heif")]
             ImageType::Heif(..) => heif::size(reader),
+
+            // Required for when no format features are enabled
+            #[allow(unreachable_patterns)]
+            _ => { let _ = reader; Err(ImageError::NotSupported) }
         }
     }
 }
@@ -493,13 +505,13 @@ pub struct ImageSize {
 }
 
 impl Ord for ImageSize {
-    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp(&self, other: &Self) -> core::cmp::Ordering {
         (self.width * self.height).cmp(&(other.width * other.height))
     }
 }
 
 impl PartialOrd for ImageSize {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
@@ -538,7 +550,7 @@ pub fn image_type(header: &[u8]) -> ImageResult<ImageType> {
 /// # Examples
 ///
 /// ```
-/// use imagesize::size;
+/// use ai_imagesize::size;
 ///
 /// match size("test/test.webp") {
 ///     Ok(dim) => {
@@ -550,9 +562,10 @@ pub fn image_type(header: &[u8]) -> ImageResult<ImageType> {
 /// ```
 ///
 /// [`ImageError`]: enum.ImageError.html
+#[cfg(feature = "std")]
 pub fn size<P: AsRef<Path>>(path: P) -> ImageResult<ImageSize> {
     let file = File::open(path)?;
-    let reader = BufReader::new(file);
+    let reader = std::io::BufReader::new(file);
     reader_size(reader)
 }
 
@@ -573,7 +586,7 @@ pub fn size<P: AsRef<Path>>(path: P) -> ImageResult<ImageSize> {
 /// # Examples
 ///
 /// ```
-/// use imagesize::blob_size;
+/// use ai_imagesize::blob_size;
 ///
 /// // First few bytes of arbitrary data.
 /// let data = vec![0x89, 0x89, 0x89, 0x89, 0x0D, 0x0A, 0x1A, 0x0A,
@@ -607,8 +620,8 @@ pub fn blob_size(data: &[u8]) -> ImageResult<ImageSize> {
 /// # Examples
 ///
 /// ```
-/// use std::io::Cursor;
-/// use imagesize::reader_size;
+/// use no_std_io::io::Cursor; // or std::io::Cursor with the "std" feature
+/// use ai_imagesize::reader_size;
 ///
 /// // PNG Header with size 123x321
 /// let reader = Cursor::new([

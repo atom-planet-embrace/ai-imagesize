@@ -1,5 +1,6 @@
+#![cfg(feature = "std")]
 #[cfg(test)]
-use imagesize::{image_type, size, Compression, ImageSize, ImageType};
+use ai_imagesize::{image_type, size, Compression, ImageSize, ImageType};
 
 #[test]
 #[cfg(feature = "heif")]

@@ -1,7 +1,7 @@
 use crate::util::*;
 use crate::{ImageResult, ImageSize};
 
-use std::io::{BufRead, Seek, SeekFrom};
+use no_std_io::io::{BufRead, Seek, SeekFrom};
 
 pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
     let mut buffer = [0; 4];
@@ -14,7 +14,7 @@ pub fn size<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageSize> {
     } else if buffer[3] == b'X' {
         webp_vp8x_size(reader)
     } else {
-        Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "Invalid VP8 Tag").into())
+        Err(no_std_io::io::Error::new(no_std_io::io::ErrorKind::InvalidData, "Invalid VP8 Tag").into())
     }
 }
 

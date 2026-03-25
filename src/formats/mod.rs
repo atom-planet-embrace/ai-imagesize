@@ -39,8 +39,9 @@ pub mod vtf;
 #[cfg(feature = "webp")]
 pub mod webp;
 
+#[allow(unused_imports)]
 use crate::{container, ImageError, ImageResult, ImageType};
-use std::io::{BufRead, Seek};
+use no_std_io::io::{BufRead, Seek};
 
 pub fn image_type<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageType> {
     let mut header = [0; 12];
@@ -49,7 +50,7 @@ pub fn image_type<R: BufRead + Seek>(reader: &mut R) -> ImageResult<ImageType> {
     // Currently there are no formats where 1 byte is enough to determine format
     if header.len() < 2 {
         return Err(
-            std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "Not enough data").into(),
+            no_std_io::io::Error::new(no_std_io::io::ErrorKind::UnexpectedEof, "Not enough data").into(),
         );
     }
 

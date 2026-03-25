@@ -3,10 +3,10 @@ name: CI
 on:
   pull_request:
     branches:
-      - master
+      - main
   push:
     branches:
-      - master
+      - main
 
 env:
   CARGO_TERM_COLOR: always
@@ -30,10 +30,28 @@ jobs:
         uses: actions-rs/cargo@v1
         with:
           command: clippy
-          args: --all-targets
+          args: --all-targets --features std
 
       - name: "Test"
         uses: actions-rs/cargo@v1
         with:
           command: test
-          args: --tests --benches --examples
+          args: --tests --benches --examples --features std
+
+  no-std:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: "Install minimal stable with thumbv7m target"
+        uses: actions-rs/toolchain@v1
+        with:
+          profile: minimal
+          toolchain: stable
+          target: thumbv7m-none-eabi
+
+      - name: "Build no_std"
+        uses: actions-rs/cargo@v1
+        with:
+          command: build
+          args: --target thumbv7m-none-eabi
