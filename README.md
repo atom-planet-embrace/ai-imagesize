@@ -1,6 +1,6 @@
 [![crates.io version]][crates.io link] [![docs-badge][]][docs]
 
-This is a fork of the [imagesize](https://crates.io/crates/imagesize) crate.
+This is a fork of the [imagesize](https://crates.io/crates/imagesize) crate. The git repository is located at https://github.com/Roughsketch/imagesize.
 
 # ai-imagesize
 Quickly probe the size of various image formats without reading the entire file.
